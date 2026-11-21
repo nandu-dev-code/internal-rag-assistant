@@ -1,0 +1,43 @@
+from app.models.entities import (
+    Base,
+    Department,
+    User,
+    Role,
+    UserRole,
+    Document,
+    DocumentVersion,
+    DocumentReview,
+    DocumentPermission,
+    DocumentChunk,
+    Conversation,
+    Message,
+    AnswerCitation,
+    Feedback,
+    AuditLog,
+    EvaluationCase,
+    RoleName,
+    DocumentStatus,
+    FeedbackRating
+)
+
+__all__ = [
+    "Base",
+    "Department",
+    "User",
+    "Role",
+    "UserRole",
+    "Document",
+    "DocumentVersion",
+    "DocumentReview",
+    "DocumentPermission",
+    "DocumentChunk",
+    "Conversation",
+    "Message",
+    "AnswerCitation",
+    "Feedback",
+    "AuditLog",
+    "EvaluationCase",
+    "RoleName",
+    "DocumentStatus",
+    "FeedbackRating"
+]
