@@ -37,4 +37,4 @@ RUN rm -f /etc/nginx/conf.d/default.conf && \
 
 EXPOSE 80
 
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["/bin/sh", "-c", "if [ -n \"$BACKEND_HOSTPORT\" ]; then export BACKEND_URL=\"http://${BACKEND_HOSTPORT}\"; fi; exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
