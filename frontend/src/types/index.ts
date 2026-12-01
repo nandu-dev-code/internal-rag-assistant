@@ -3,9 +3,51 @@ export interface User {
   email: string;
   full_name: string;
   is_active: boolean;
+  approval_status?: string;
+  requested_role?: string;
   department_id?: string;
   department_name?: string;
   roles: string[];
+  active_role?: string;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+  description?: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  full_name: string;
+  department_id: string;
+  requested_role: string;
+}
+
+export interface RegisterResponse {
+  id: string;
+  email: string;
+  full_name: string;
+  department_id?: string;
+  department_name?: string;
+  requested_role: string;
+  approval_status: string;
+  message: string;
+}
+
+export interface PendingRegistration {
+  id: string;
+  email: string;
+  full_name: string;
+  department_id?: string;
+  department_name?: string;
+  requested_role?: string;
+  approval_status: string;
+  hr_approved_at?: string;
+  admin_approved_at?: string;
+  rejection_reason?: string;
+  created_at: string;
 }
 
 export interface Citation {

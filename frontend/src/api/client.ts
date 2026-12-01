@@ -1,4 +1,7 @@
-import type { User, Message, Conversation, DocumentItem, DocumentVersion, AuditLogItem } from '../types';
+import type {
+  User, Message, Conversation, DocumentItem, DocumentVersion, AuditLogItem,
+  Department, RegisterRequest, RegisterResponse, PendingRegistration
+} from '../types';
 
 const API_BASE = '/api/v1';
 
@@ -17,13 +20,27 @@ async function handleResponse<T>(res: Response): Promise<T> {
 }
 
 export const api = {
-  // Auth
-  async login(email: string, password: string): Promise<User> {
+  // Auth & Registration
+  async getDepartments(): Promise<Department[]> {
+    const res = await fetch(`${API_BASE}/auth/departments`);
+    return handleResponse<Department[]>(res);
+  },
+
+  async register(payload: RegisterRequest): Promise<RegisterResponse> {
+    const res = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    return handleResponse<RegisterResponse>(res);
+  },
+
+  async login(email: string, password: string, role?: string): Promise<User> {
     const res = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(role ? { email, password, role } : { email, password }),
     });
     return handleResponse<User>(res);
   },
@@ -135,5 +152,43 @@ export const api = {
       credentials: 'include',
     });
     return handleResponse<AuditLogItem[]>(res);
+  },
+
+  // Registration Approvals (HR & Admin)
+  async getPendingRegistrations(): Promise<PendingRegistration[]> {
+    const res = await fetch(`${API_BASE}/registrations/pending`, {
+      credentials: 'include',
+    });
+    return handleResponse<PendingRegistration[]>(res);
+  },
+
+  async hrApproveRegistration(userId: string, comments?: string): Promise<PendingRegistration> {
+    const res = await fetch(`${API_BASE}/registrations/${userId}/hr-approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ comments }),
+    });
+    return handleResponse<PendingRegistration>(res);
+  },
+
+  async adminApproveRegistration(userId: string, roles?: string[], comments?: string): Promise<PendingRegistration> {
+    const res = await fetch(`${API_BASE}/registrations/${userId}/admin-approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ roles, comments }),
+    });
+    return handleResponse<PendingRegistration>(res);
+  },
+
+  async rejectRegistration(userId: string, reason?: string): Promise<PendingRegistration> {
+    const res = await fetch(`${API_BASE}/registrations/${userId}/reject`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ reason }),
+    });
+    return handleResponse<PendingRegistration>(res);
   }
 };

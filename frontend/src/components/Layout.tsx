@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { MessageSquare, FileText, CheckSquare, Users, Shield, LogOut, Building } from 'lucide-react';
+import { MessageSquare, FileText, CheckSquare, Users, Shield, LogOut, Building, UserCheck } from 'lucide-react';
 
 export const Layout: React.FC = () => {
   const { user, logout } = useAuth();
@@ -15,6 +15,10 @@ export const Layout: React.FC = () => {
   const roles = user?.roles || [];
   const isAdmin = roles.includes('administrator');
   const isReviewer = roles.includes('reviewer') || isAdmin;
+  const isHrManager =
+    roles.includes('department_manager') &&
+    (user?.department_name || '').trim().toLowerCase() === 'human resources';
+  const canApproveRegistrations = isAdmin || isHrManager;
 
 
   return (
@@ -66,6 +70,20 @@ export const Layout: React.FC = () => {
               >
                 <CheckSquare className="h-4 w-4" />
                 Review Queue
+              </NavLink>
+            )}
+
+            {canApproveRegistrations && (
+              <NavLink
+                to="/registrations"
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition ${
+                    isActive ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+                  }`
+                }
+              >
+                <UserCheck className="h-4 w-4" />
+                User Approvals
               </NavLink>
             )}
 

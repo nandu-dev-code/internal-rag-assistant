@@ -94,13 +94,20 @@ export const AdminUsersPage: React.FC = () => {
                   </div>
                 </td>
                 <td className="px-4 py-3">
-                  <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                      u.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
-                    }`}
-                  >
-                    {u.is_active ? 'Active' : 'Disabled'}
-                  </span>
+                  <div className="flex flex-wrap gap-1.5 items-center">
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                        u.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                      }`}
+                    >
+                      {u.is_active ? 'Active' : 'Disabled'}
+                    </span>
+                    {u.approval_status && u.approval_status !== 'approved' && (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700">
+                        {u.approval_status}
+                      </span>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

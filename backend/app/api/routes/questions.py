@@ -57,7 +57,8 @@ def ask_question(
     db.flush()
 
     # 3. Retrieve authorized chunks
-    chunks = retrieve_authorized_chunks(query=req.question, user=user, db=db, top_k=4)
+    top_k = 6 if (settings.AI_PROVIDER or "mock").lower() != "mock" else 4
+    chunks = retrieve_authorized_chunks(query=req.question, user=user, db=db, top_k=top_k)
 
     # 4. Generate answer using configured AI Provider
     ai_provider = get_ai_provider(settings.AI_PROVIDER)
@@ -71,7 +72,7 @@ def ask_question(
         status=gen_result["status"],
         request_id=request_id,
         prompt_version="v1.0",
-        model_name=settings.CHAT_MODEL
+        model_name=getattr(ai_provider, "model_name", settings.CHAT_MODEL)
     )
     db.add(asst_msg)
     db.flush()

@@ -5,7 +5,7 @@ from app.core.config import settings
 from app.api.routes.auth import router as auth_router
 from app.api.routes.documents import router as documents_router
 from app.api.routes.questions import router as questions_router
-from app.api.routes.admin import router as admin_router
+from app.api.routes.admin import router as admin_router, registrations_router
 import uuid
 
 app = FastAPI(
@@ -20,6 +20,7 @@ app.include_router(auth_router, prefix=settings.API_V1_PREFIX)
 app.include_router(documents_router, prefix=settings.API_V1_PREFIX)
 app.include_router(questions_router, prefix=settings.API_V1_PREFIX)
 app.include_router(admin_router, prefix=settings.API_V1_PREFIX)
+app.include_router(registrations_router, prefix=settings.API_V1_PREFIX)
 
 
 

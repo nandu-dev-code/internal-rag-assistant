@@ -45,6 +45,17 @@ class Settings(BaseSettings):
     AI_TIMEOUT_SECONDS: int = 20
     AI_MAX_RETRIES: int = 2
 
+    # Gemini settings (used when AI_PROVIDER=gemini)
+    GEMINI_API_KEY: str = ""
+    GEMINI_CHAT_MODEL: str = "gemini-4-hydrogen"
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+
+    # OpenAI-compatible settings (used when AI_PROVIDER=openai)
+    OPENAI_API_KEY: str = ""
+    OPENAI_BASE_URL: str = "https://api.openai.com/v1"
+    OPENAI_CHAT_MODEL: str = "gpt-4o-mini"
+    OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
+
     # Review policies
     REQUIRE_INDEPENDENT_APPROVAL: bool = True
 

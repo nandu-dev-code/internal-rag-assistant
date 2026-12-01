@@ -6,7 +6,7 @@ import { api } from '../api/client';
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, pass: string) => Promise<void>;
+  login: (email: string, pass: string, role?: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -32,8 +32,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshUser();
   }, []);
 
-  const login = async (email: string, pass: string) => {
-    const u = await api.login(email, pass);
+  const login = async (email: string, pass: string, role?: string) => {
+    const u = await api.login(email, pass, role);
     setUser(u);
   };
 

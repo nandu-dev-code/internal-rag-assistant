@@ -3,15 +3,22 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { ChatPage } from './pages/ChatPage';
 import { DocumentsPage } from './pages/DocumentsPage';
 import { ReviewsPage } from './pages/ReviewsPage';
+import { RegistrationsPage } from './pages/RegistrationsPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
 import { AuditLogsPage } from './pages/AuditLogsPage';
 
-const ProtectedRoute: React.FC<{ children: React.ReactNode; requiredRole?: string }> = ({
+const ProtectedRoute: React.FC<{
+  children: React.ReactNode;
+  requiredRole?: string;
+  allowHrManager?: boolean;
+}> = ({
   children,
   requiredRole,
+  allowHrManager = false,
 }) => {
   const { user, loading } = useAuth();
 
@@ -27,7 +34,17 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; requiredRole?: strin
     return <Navigate to="/login" replace />;
   }
 
-  if (requiredRole && !user.roles.includes(requiredRole) && !user.roles.includes('administrator')) {
+  const isHrManager =
+    allowHrManager &&
+    user.roles.includes('department_manager') &&
+    (user.department_name || '').trim().toLowerCase() === 'human resources';
+
+  if (
+    requiredRole &&
+    !user.roles.includes(requiredRole) &&
+    !user.roles.includes('administrator') &&
+    !isHrManager
+  ) {
     return (
       <div className="p-8 text-center text-xs text-rose-600">
         Access Denied: You lack permissions for this section.
@@ -44,6 +61,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route
             path="/"
             element={
@@ -59,6 +77,14 @@ export function App() {
               element={
                 <ProtectedRoute requiredRole="reviewer">
                   <ReviewsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="registrations"
+              element={
+                <ProtectedRoute requiredRole="administrator" allowHrManager>
+                  <RegistrationsPage />
                 </ProtectedRoute>
               }
             />

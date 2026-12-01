@@ -19,6 +19,12 @@ class RoleName(str, enum.Enum):
     DEPARTMENT_MANAGER = "department_manager"
     REVIEWER = "reviewer"
 
+class ApprovalStatus(str, enum.Enum):
+    PENDING_HR = "pending_hr"
+    PENDING_ADMIN = "pending_admin"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
 class DocumentStatus(str, enum.Enum):
     UPLOADED = "uploaded"
     PROCESSING = "processing"
@@ -56,6 +62,13 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     full_name = Column(String(255), nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
+    approval_status = Column(String(30), default=ApprovalStatus.APPROVED.value, nullable=False, index=True)
+    requested_role = Column(String(50), nullable=True)
+    hr_approved_by_user_id = Column(String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    hr_approved_at = Column(DateTime(timezone=True), nullable=True)
+    admin_approved_by_user_id = Column(String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    admin_approved_at = Column(DateTime(timezone=True), nullable=True)
+    rejection_reason = Column(Text, nullable=True)
     department_id = Column(String(36), ForeignKey("departments.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)

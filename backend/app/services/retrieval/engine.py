@@ -1,10 +1,15 @@
 import re
+import json
 import math
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 from collections import Counter
 from sqlalchemy.orm import Session
+from app.core.config import settings
 from app.models.entities import DocumentChunk, DocumentVersion, Document, DocumentStatus, User
 from app.services.auth.dependencies import user_can_access_document
+from app.services.retrieval.embeddings import (
+    cosine_similarity, embed_texts, ensure_chunk_embeddings
+)
 
 # Common English stop words to filter out of retrieval scoring
 STOP_WORDS = {
@@ -66,13 +71,26 @@ def retrieve_authorized_chunks(query: str, user: User, db: Session, top_k: int =
     if not query_tokens:
         return []
 
+    authorized_rows: List[Tuple[DocumentChunk, DocumentVersion, Document]] = []
+    for chunk, version, doc in approved_chunks:
+        # Strict authorization check BEFORE exposing to retrieval or AI
+        if user_can_access_document(user, doc, db):
+            authorized_rows.append((chunk, version, doc))
+
+    if not authorized_rows:
+        return []
+
+    use_semantic = (settings.AI_PROVIDER or "mock").lower() in ("gemini", "openai")
+    query_vec: Optional[List[float]] = None
+    if use_semantic:
+        ensure_chunk_embeddings(authorized_rows, db)
+        q_vecs = embed_texts([query])
+        if q_vecs and len(q_vecs) == 1:
+            query_vec = q_vecs[0]
+
     scored_chunks: List[RetrievedChunk] = []
 
-    for chunk, version, doc in approved_chunks:
-        # Strict authorization check BEFORE exposing to AI
-        if not user_can_access_document(user, doc, db):
-            continue
-
+    for chunk, version, doc in authorized_rows:
         chunk_tokens = tokenize(chunk.content)
         chunk_token_counts = Counter(chunk_tokens)
         
@@ -103,8 +121,18 @@ def retrieve_authorized_chunks(query: str, user: User, db: Session, top_k: int =
             if q_term in title_tokens:
                 match_score += 1.5 * term_weight
 
-        # Filter out chunks with 0 relevant terms
-        if match_score <= 0.0:
+        semantic_score = 0.0
+        if query_vec is not None and chunk.embedding_json:
+            try:
+                chunk_vec = json.loads(chunk.embedding_json)
+                sim = cosine_similarity(query_vec, chunk_vec)
+                if sim > 0.30:
+                    semantic_score = sim * 10.0
+            except (ValueError, TypeError):
+                semantic_score = 0.0
+
+        # Filter out chunks with zero keyword AND zero meaningful semantic relevance
+        if match_score <= 0.0 and semantic_score <= 0.0:
             continue
 
         # Penalize purely administrative/header chunks if query seeks specific policy facts
@@ -120,7 +148,7 @@ def retrieve_authorized_chunks(query: str, user: User, db: Session, top_k: int =
 
         # Reward coverage of query terms
         coverage_ratio = matched_distinct_query_terms / float(len(set(query_tokens)))
-        final_score = match_score * (1.0 + coverage_ratio)
+        final_score = (match_score * (1.0 + coverage_ratio)) + semantic_score
 
         scored_chunks.append(RetrievedChunk(
             chunk_id=chunk.id,
