@@ -45,8 +45,8 @@ services:
     dockerfilePath: Dockerfile
     plan: free
     envVars:
-      - key: BACKEND_HOSTPORT
+      - key: BACKEND_URL
         fromService:
           type: web
           name: company-ai-backend
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
