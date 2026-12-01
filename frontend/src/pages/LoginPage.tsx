@@ -42,14 +42,14 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col justify-center items-center p-4">
-      <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-slate-200 p-8">
-        <div className="flex flex-col items-center mb-6">
+    <div className="min-h-dvh bg-slate-100 flex flex-col justify-center items-center p-4">
+      <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-8">
+        <div className="flex flex-col items-center mb-6 text-center">
           <div className="p-3 bg-indigo-50 rounded-full text-indigo-600 mb-2">
             <Building className="h-8 w-8" />
           </div>
-          <h1 className="text-xl font-bold text-slate-900">Internal AI Knowledge Assistant</h1>
-          <p className="text-sm text-slate-500 mt-1">Sign in with your role & corporate credentials</p>
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900">Internal AI Knowledge Assistant</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">Sign in with your role &amp; corporate credentials</p>
         </div>
 
         {error && (
@@ -135,7 +135,7 @@ export const LoginPage: React.FC = () => {
 
         <div className="mt-6 pt-6 border-t border-slate-100">
           <div className="text-xs font-semibold text-slate-500 mb-2">Quick Sign-in (Seed Users):</div>
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <button
               type="button"
               onClick={() => setDemoCredentials('employee@company.internal', 'EmployeePass123!', 'employee')}

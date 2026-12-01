@@ -63,17 +63,17 @@ export const DocumentsPage: React.FC = () => {
   };
 
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-6">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Document Knowledge Library</h1>
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900">Document Knowledge Library</h1>
           <p className="text-xs text-slate-500 mt-1">
             Access authorized corporate policies, specifications, and departmental documentation.
           </p>
         </div>
         <button
           onClick={fetchDocs}
-          className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+          className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>Refresh</span>
@@ -89,7 +89,7 @@ export const DocumentsPage: React.FC = () => {
 
       {/* Upload Box for Managers/Admins */}
       {canUpload && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
           <h2 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
             <Upload className="h-4 w-4 text-indigo-600" />
             <span>Upload New Document</span>
@@ -129,24 +129,24 @@ export const DocumentsPage: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="isCompanyWide"
-                checked={isCompanyWide}
-                onChange={(e) => setIsCompanyWide(e.target.checked)}
-                className="rounded border-slate-300 text-indigo-600"
-              />
-              <label htmlFor="isCompanyWide" className="text-xs text-slate-700 font-medium">
-                Company-wide access (visible across all departments upon approval)
-              </label>
-            </div>
+            <div className="md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="isCompanyWide"
+                  checked={isCompanyWide}
+                  onChange={(e) => setIsCompanyWide(e.target.checked)}
+                  className="rounded border-slate-300 text-indigo-600"
+                />
+                <label htmlFor="isCompanyWide" className="text-xs text-slate-700 font-medium">
+                  Company-wide access (visible across all departments upon approval)
+                </label>
+              </div>
 
-            <div className="md:col-span-2 flex justify-end">
               <button
                 type="submit"
                 disabled={uploading || !file || !title}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition"
+                className="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition cursor-pointer"
               >
                 {uploading ? 'Uploading & Processing...' : 'Upload Document'}
               </button>
@@ -155,64 +155,111 @@ export const DocumentsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Documents Table */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-slate-50 text-slate-600 border-b border-slate-200 uppercase font-semibold text-[10px] tracking-wider">
-            <tr>
-              <th className="px-4 py-3">Document</th>
-              <th className="px-4 py-3">Scope</th>
-              <th className="px-4 py-3">Latest Version</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Date</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {documents.length === 0 ? (
+      {/* Mobile Card List */}
+      <div className="md:hidden space-y-3">
+        {documents.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-xs text-slate-400">
+            {loading ? 'Loading documents...' : 'No accessible documents found.'}
+          </div>
+        ) : (
+          documents.map((d) => (
+            <div key={d.id} className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2 min-w-0">
+                  <FileText className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <div className="font-semibold text-xs text-slate-800 break-words">{d.title}</div>
+                    {d.description && <div className="text-[11px] text-slate-400 mt-0.5 break-words">{d.description}</div>}
+                  </div>
+                </div>
+                <span className="font-mono text-[11px] text-slate-500 shrink-0">v{d.latest_version || 1}</span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[10px]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className={`px-2 py-0.5 rounded font-medium ${d.is_company_wide ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-700'}`}>
+                    {d.is_company_wide ? 'Company-wide' : d.department_name || 'Department-scoped'}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold ${
+                      d.status === 'approved'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : d.status === 'pending_review'
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'bg-rose-50 text-rose-700'
+                    }`}
+                  >
+                    {d.status === 'approved' && <CheckCircle className="h-3 w-3" />}
+                    {d.status === 'pending_review' && <Clock className="h-3 w-3" />}
+                    <span className="capitalize">{d.status?.replace('_', ' ') || 'Unknown'}</span>
+                  </span>
+                </div>
+                <span className="text-slate-400 font-mono">{new Date(d.created_at).toLocaleDateString()}</span>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Tablet & Laptop Table */}
+      <div className="hidden md:block bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50 text-slate-600 border-b border-slate-200 uppercase font-semibold text-[10px] tracking-wider">
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
-                  {loading ? 'Loading documents...' : 'No accessible documents found.'}
-                </td>
+                <th className="px-4 py-3">Document</th>
+                <th className="px-4 py-3">Scope</th>
+                <th className="px-4 py-3">Latest Version</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Date</th>
               </tr>
-            ) : (
-              documents.map((d) => (
-                <tr key={d.id} className="hover:bg-slate-50 transition">
-                  <td className="px-4 py-3">
-                    <div className="font-semibold text-slate-800 flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-slate-400" />
-                      <span>{d.title}</span>
-                    </div>
-                    {d.description && <div className="text-[11px] text-slate-400 mt-0.5">{d.description}</div>}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${d.is_company_wide ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-700'}`}>
-                      {d.is_company_wide ? 'Company-wide' : d.department_name || 'Department-scoped'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-slate-600">v{d.latest_version || 1}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${
-                        d.status === 'approved'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : d.status === 'pending_review'
-                          ? 'bg-amber-50 text-amber-700'
-                          : 'bg-rose-50 text-rose-700'
-                      }`}
-                    >
-                      {d.status === 'approved' && <CheckCircle className="h-3 w-3" />}
-                      {d.status === 'pending_review' && <Clock className="h-3 w-3" />}
-                      <span className="capitalize">{d.status?.replace('_', ' ') || 'Unknown'}</span>
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">
-                    {new Date(d.created_at).toLocaleDateString()}
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {documents.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                    {loading ? 'Loading documents...' : 'No accessible documents found.'}
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                documents.map((d) => (
+                  <tr key={d.id} className="hover:bg-slate-50 transition">
+                    <td className="px-4 py-3">
+                      <div className="font-semibold text-slate-800 flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-slate-400 shrink-0" />
+                        <span>{d.title}</span>
+                      </div>
+                      {d.description && <div className="text-[11px] text-slate-400 mt-0.5">{d.description}</div>}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${d.is_company_wide ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-700'}`}>
+                        {d.is_company_wide ? 'Company-wide' : d.department_name || 'Department-scoped'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-slate-600 whitespace-nowrap">v{d.latest_version || 1}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${
+                          d.status === 'approved'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : d.status === 'pending_review'
+                            ? 'bg-amber-50 text-amber-700'
+                            : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {d.status === 'approved' && <CheckCircle className="h-3 w-3" />}
+                        {d.status === 'pending_review' && <Clock className="h-3 w-3" />}
+                        <span className="capitalize">{d.status?.replace('_', ' ') || 'Unknown'}</span>
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-slate-400 font-mono text-[11px] whitespace-nowrap">
+                      {new Date(d.created_at).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
